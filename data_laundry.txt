@@ -1,0 +1,10 @@
+L001|Andi Septiawan|081321558777|Cuci Kering|3|15000
+L002|Budi Rahmawan|081234567890|Cuci Setrika|4|28000
+L003|Citra Lestari|085257668123|Express|2|20000
+L004|Dinda Fauziah|081321324861|Cuci Kering|6|27000
+L005|Eko Darmawan|086784465001|Cuci Setrika|2|14000
+L006|Fajar Ramadhan|082123456789|Express|7|63000
+L007|Gita Permatasari|087812345678|Cuci Kering|5|25000
+L008|Hendra Saputra|081298765432|Cuci Setrika|8|50400
+L009|Indah Puspitasari|085712345678|Express|3|30000
+L010|Joko Pratama|083812345678|Cuci Kering|10|45000
