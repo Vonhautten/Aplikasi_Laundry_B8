@@ -33,7 +33,7 @@ void SimpanFile(Transaksi data[], int jumlah);
 void CetakDataLaundry(Transaksi data[], int jumlah);
 void TampilkanMenuCetak();
 int InputPilihanCetak();
-
+void CetakSeluruhTransaksi(Transaksi data[], int jumlah);
 // ==========================================
 // 1. FUNCTION CEK FILE
 // Memeriksa keberadaan file laundry
@@ -188,10 +188,10 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
             CetakSeluruhTransaksi(data,jumlah);
         break;
         case 2:
-            CetakHasilFilter(data,jumlah);
+            //CetakHasilFilter(data,jumlah);
         break;
         case 3:
-            CetakRekapitulasi(data,jumlah);
+            //CetakRekapitulasi(data,jumlah);
         break;
         case 4:
             printf("[INFO] Kembali Ke Menu Utama\n");
@@ -210,19 +210,19 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
 void TampilkanMenuCetak()
 {
     // Menu Cetak Data Laundry
-    printf("=======================================\n");
-    printf("      SUB-MENU CETAK DATA LAUNDRY      \n");
-    printf("=======================================\n");
+    printf("================================================\n");
+    printf("           SUB-MENU CETAK DATA LAUNDRY          \n");
+    printf("================================================\n");
     printf("1. Cetak Seluruh Transaksi\n");
     printf("2. Filter Transaksi Berdasarkan Jenis Layanan\n");
     printf("3. Cetak Rekapitulasi\n");
     printf("4. Kembali Ke Menu Utama\n");
-    printf("---------------------------------------\n");
+    printf("------------------------------------------------\n");
 
 }
 
 // ==========================================
-// 5. FUNGSI INPUT PILIHAN CETAK DATA
+// 14. FUNCTION INPUT PILIHAN CETAK DATA
 // Menerima input pilihan cetak data dan melakukan validasi input.
 // ==========================================
 
@@ -236,32 +236,66 @@ int InputPilihanCetak()
     // Validasi Input
     do
     {
-        printf("Pilih Jenis Laporan dengan 1 - 3, atau 4 untuk kembali ke Menu Utama :");
-        if (scanf("%d", pilihan) != 1)
+        printf("Pilih Jenis Laporan dengan 1 - 3, atau 4 untuk kembali ke Menu Utama : ");
+        if (scanf("%d", &pilihan) != 1)
         {
             printf("[PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis laporan, atau 4 untuk kembali ke Menu Utama\n");
 
-            karakter = getchar();
-            while (karakter != '\n' && karakter != EOF)
+            
+            while ((karakter = getchar()) != '\n' && karakter != EOF)
             {
                 karakter = getchar();
             }
             pilihan = 0;
         } else
         {
-            if (pilihan < 1 && pilihan > 4)
+            if (pilihan < 1 || pilihan > 4)
             {
-                printf("PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis laporan, atau 4 untuk kembali ke Menu Utama\n");
+                printf("[PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis laporan, atau 4 untuk kembali ke Menu Utama\n");
             }
             
         }
         
-    } while (pilihan < 1 && pilihan > 4);
+    } while (pilihan < 1 || pilihan > 4);
     
     return pilihan;
 
 }
 
+// ==========================================
+// 15. PROCEDURE menampilkan seluruh transaksi.
+// Menampilkkan seluruh data transaksi ke layar
+// ==========================================
+
+void CetakSeluruhTransaksi(Transaksi data[], int jumlah)
+{
+    // Deklarasi Variabel
+    int i;
+
+    // Header seluruh transaksi
+    printf("---------------------------------------------------------------------------------------------------\n");
+    printf("                                      DAFTAR SELURUH TRANSAKSI                                     \n");
+    printf("---------------------------------------------------------------------------------------------------\n");
+
+    if (jumlah == 0)
+    {
+        printf("                                  Belum ada data transaksi                                   \n");
+    }
+    else
+    {
+        printf("| %-5s | %-20s | %-15s | %-15s | %11s | %14s |\n", "ID", "Nama", "Nomor Telepon", "Jenis Layanan", "Berat", "Total Biaya");
+        printf("---------------------------------------------------------------------------------------------------\n");
+
+        for (i = 0; i < jumlah; i++)
+        {
+            printf("| %-5s | %-20.20s | %-15.15s | %-15.15s | %8.2f kg | Rp. %10ld |\n", data[i].id, data[i].nama,
+                data[i].telepon, data[i].layanan, data[i].berat, data[i].totalBiaya);
+        }
+        printf("---------------------------------------------------------------------------------------------------\n");
+        printf("Total Data Ditampilkan : %d transaksi\n", jumlah);
+    }
+
+}
 
 // ==========================================
 // 5. MAIN PROGRAM
@@ -321,7 +355,7 @@ int main()
             break;
 
         case 2:
-            printf("Modul Cetak Data belum dibuat.\n");
+            CetakDataLaundry(data, jumlah);
             break;
 
         case 3:
