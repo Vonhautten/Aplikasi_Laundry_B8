@@ -3,9 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_TRANSAKSI 300
-#define NAMA_FILE "data_laundry.txt"
-
 // Deklarasi Struktur Data
 typedef struct
 {
@@ -16,12 +13,26 @@ typedef struct
     float berat;
     long totalBiaya;
 } Transaksi;
+typedef struct
+{
+    int jumlahTransaksi;
+    float totalBerat;
+    int totalPotonganDiskon;
+    int totalPendapatanBersih;
+} Rekap;
+
+//Deklarasi Variabel Global
+const int MAX_TRANSAKSI = 300;
+const char NAMA_FILE[] = "data_laundry.txt";
 
 // Deklarasi Modul
 int CekFile();
 void BuatFile();
 void BacaFile(Transaksi data[], int *jumlah);
 void SimpanFile(Transaksi data[], int jumlah);
+void CetakDataLaundry(Transaksi data[], int jumlah);
+void TampilkanMenuCetak();
+int InputPilihanCetak();
 
 // ==========================================
 // 1. FUNCTION CEK FILE
@@ -149,6 +160,108 @@ void SimpanFile(Transaksi data[], int jumlah)
 
     printf("Data laundry berhasil disimpan.\n");
 }
+
+// ==========================================
+// 12. PROCEDURE MENU CETAK DATA LAUNDRY
+// Mengkoordinasikan pilihan pencetakan laporan data laundry.
+// ==========================================
+
+void CetakDataLaundry(Transaksi data[], int jumlah)
+{
+
+    // Deklarasi Variabel
+    int pilihan;
+
+    // Menu Cetak Data Laundry
+    do
+    {
+        // Menampilkan menu cetak
+        TampilkanMenuCetak();
+
+        // Menerima input pilihan menu cetak
+        pilihan = InputPilihanCetak();
+
+        // Menjalankan sub-modul berdasarkan pilihan
+        switch (pilihan)
+        {
+        case 1:
+            CetakSeluruhTransaksi(data,jumlah);
+        break;
+        case 2:
+            CetakHasilFilter(data,jumlah);
+        break;
+        case 3:
+            CetakRekapitulasi(data,jumlah);
+        break;
+        case 4:
+            printf("[INFO] Kembali Ke Menu Utama\n");
+        break;
+        }
+
+    } while (pilihan != 4);
+    
+}
+
+// ==========================================
+// 13. PROCEDURE TAMPILKAN MENU CETAK DATA
+// Menampilkan menu cetak data laundry
+// ==========================================
+
+void TampilkanMenuCetak()
+{
+    // Menu Cetak Data Laundry
+    printf("=======================================\n");
+    printf("      SUB-MENU CETAK DATA LAUNDRY      \n");
+    printf("=======================================\n");
+    printf("1. Cetak Seluruh Transaksi\n");
+    printf("2. Filter Transaksi Berdasarkan Jenis Layanan\n");
+    printf("3. Cetak Rekapitulasi\n");
+    printf("4. Kembali Ke Menu Utama\n");
+    printf("---------------------------------------\n");
+
+}
+
+// ==========================================
+// 5. FUNGSI INPUT PILIHAN CETAK DATA
+// Menerima input pilihan cetak data dan melakukan validasi input.
+// ==========================================
+
+int InputPilihanCetak()
+{
+
+    // Deklarasi Variabel
+    int pilihan;
+    char karakter;
+
+    // Validasi Input
+    do
+    {
+        printf("Pilih Jenis Laporan dengan 1 - 3, atau 4 untuk kembali ke Menu Utama :");
+        if (scanf("%d", pilihan) != 1)
+        {
+            printf("[PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis laporan, atau 4 untuk kembali ke Menu Utama\n");
+
+            karakter = getchar();
+            while (karakter != '\n' && karakter != EOF)
+            {
+                karakter = getchar();
+            }
+            pilihan = 0;
+        } else
+        {
+            if (pilihan < 1 && pilihan > 4)
+            {
+                printf("PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis laporan, atau 4 untuk kembali ke Menu Utama\n");
+            }
+            
+        }
+        
+    } while (pilihan < 1 && pilihan > 4);
+    
+    return pilihan;
+
+}
+
 
 // ==========================================
 // 5. MAIN PROGRAM
