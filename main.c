@@ -34,6 +34,12 @@ void CetakDataLaundry(Transaksi data[], int jumlah);
 void TampilkanMenuCetak();
 int InputPilihanCetak();
 void CetakSeluruhTransaksi(Transaksi data[], int jumlah);
+int InputJenisLayananFilter();
+void FilterTransaksi(Transaksi data[], int jumlah, int pilihan, Transaksi hasilFilter[], int *jumlahFilter, char targetLayanan[]);
+void CetakHasilFilter(Transaksi data[], int jumlah);
+
+
+
 // ==========================================
 // 1. FUNCTION CEK FILE
 // Memeriksa keberadaan file laundry
@@ -188,7 +194,7 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
             CetakSeluruhTransaksi(data,jumlah);
         break;
         case 2:
-            //CetakHasilFilter(data,jumlah);
+            CetakHasilFilter(data,jumlah);
         break;
         case 3:
             //CetakRekapitulasi(data,jumlah);
@@ -277,10 +283,12 @@ void CetakSeluruhTransaksi(Transaksi data[], int jumlah)
     printf("                                      DAFTAR SELURUH TRANSAKSI                                     \n");
     printf("---------------------------------------------------------------------------------------------------\n");
 
+    // Jika jumlah data 0
     if (jumlah == 0)
     {
         printf("                                  Belum ada data transaksi                                   \n");
     }
+    // Menampilkan seluruh transaksi
     else
     {
         printf("| %-5s | %-20s | %-15s | %-15s | %11s | %14s |\n", "ID", "Nama", "Nomor Telepon", "Jenis Layanan", "Berat", "Total Biaya");
@@ -296,6 +304,150 @@ void CetakSeluruhTransaksi(Transaksi data[], int jumlah)
     }
 
 }
+
+// ==========================================
+// 16. FUNCTION Input filter berdasarkan jenis layanan
+// Menampilkan menu pilihan jenis layanan yang akan difilter, dan melakukan validasi pada input.
+// ==========================================
+
+int InputJenisLayananFilter()
+{
+
+    // Deklarasi Variabel
+    int pilihan;
+    char karakter;
+
+    // Menampilkan Menu Pilih Jenis Layanan
+    printf("===============================================\n");
+    printf("       FILTER BERDASARKAN JENIS LAYANAN        \n");
+    printf("===============================================\n");
+    printf("1. Cuci Kering\n");
+    printf("2. Cuci Setrika\n");
+    printf("3. Express\n");
+    printf("-----------------------------------------------\n");
+
+    // Input pilihan dan validasi input
+    do
+    {
+        printf("Pilih Jenis Layanan (1-3) : ");
+        if (scanf("%d", &pilihan) != 1)
+        {
+            printf("[PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis layanan filter\n");
+
+            
+            while ((karakter = getchar()) != '\n' && karakter != EOF)
+            {
+                karakter = getchar();
+            }
+            pilihan = 0;
+        } else
+        {
+            if (pilihan < 1 || pilihan > 3)
+            {
+                 printf("[PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis layanan filter\n");
+            }
+            
+        }
+        
+    } while (pilihan < 1 || pilihan > 3);
+    
+    return pilihan;
+
+}
+
+// ==========================================
+// 17. PROCEDURE Filter Transaksi
+// Melakukan filtrasi berdasarkan jenis layanan yang dipilih
+// ==========================================
+
+void FilterTransaksi(Transaksi data[], int jumlah, int pilihan, Transaksi hasilFilter[], int *jumlahFilter, char targetLayanan[])
+{
+    
+    // Deklarasi Variabel
+    int i;
+
+    switch (pilihan)
+    {
+    case 1:
+        strcpy(targetLayanan, "Cuci Kering");
+        break;
+    case 2:
+        strcpy(targetLayanan, "Cuci Setrika");
+        break;
+    case 3:
+        strcpy(targetLayanan, "Express");
+        break;
+    }
+
+    *jumlahFilter = 0;
+    
+    for (i = 0; i < jumlah; i++)
+    {
+        if (strcmp(data[i].layanan, targetLayanan) == 0)
+        {
+            hasilFilter[*jumlahFilter] = data[i];
+            (*jumlahFilter)++;
+        }
+        
+    }
+    
+}
+
+// ==========================================
+// 18. PROCEDURE Cetak Hasil Filter
+// Menampilkan hasil filter ke layar
+// ==========================================
+
+void CetakHasilFilter(Transaksi data[], int jumlah)
+{
+    // Deklarasi Variabel
+    int i;
+    int pilihan;
+    int jumlahFilter;
+    Transaksi hasilFilter[MAX_TRANSAKSI];
+    char targetLayanan[30];
+
+    // Jika data tidak ada
+    if (jumlah == 0)
+    { 
+        printf("---------------------------------------------------------------------------------------------------\n");
+        printf("                                        Belum ada transaksi                                        \n");
+        printf("---------------------------------------------------------------------------------------------------\n");
+    }
+    else
+    {
+        pilihan = InputJenisLayananFilter();
+        FilterTransaksi(data, jumlah, pilihan, hasilFilter, &jumlahFilter, targetLayanan);
+        printf("===DATA TRANSAKSI LAYANAN: %s ===\n", targetLayanan);
+        printf("---------------------------------------------------------------------------------------------------\n");
+
+        if (jumlahFilter == 0)
+        {
+            printf("                                        Data tidak ditemukan                                        \n");
+        }
+        else
+        {
+            printf("| %-5s | %-20s | %-15s | %11s | %14s |\n", "ID", "Nama", "Nomor Telepon", "Berat", "Total Biaya");
+            printf("---------------------------------------------------------------------------------------------------\n");
+    
+            for (i = 0; i < jumlahFilter; i++)
+            {
+                printf("| %-5s | %-20.20s | %-15.15s | %8.2f kg | Rp. %10ld |\n", hasilFilter[i].id, hasilFilter[i].nama,
+                    hasilFilter[i].telepon, hasilFilter[i].berat, hasilFilter[i].totalBiaya);
+            }
+            printf("---------------------------------------------------------------------------------------------------\n");
+            printf("Jumlah Transaksi ditemukan : %d transaksi\n", jumlahFilter);
+        }
+        
+    }
+    
+}
+
+// ==========================================
+// 19. PROCEDURE Cetak Hasil Filter
+// Menampilkan hasil filter ke layar
+// ==========================================
+
 
 // ==========================================
 // 5. MAIN PROGRAM
