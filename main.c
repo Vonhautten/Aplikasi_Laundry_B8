@@ -11,14 +11,16 @@ typedef struct
     char telepon[20];
     char layanan[30];
     float berat;
+    long potonganDiskon;
     long totalBiaya;
 } Transaksi;
+
 typedef struct
 {
     int jumlahTransaksi;
     float totalBerat;
-    int totalPotonganDiskon;
-    int totalPendapatanBersih;
+    long totalPotonganDiskon;
+    long totalPendapatanBersih;
 } Rekap;
 
 //Deklarasi Variabel Global
@@ -37,8 +39,11 @@ void CetakSeluruhTransaksi(Transaksi data[], int jumlah);
 int InputJenisLayananFilter();
 void FilterTransaksi(Transaksi data[], int jumlah, int pilihan, Transaksi hasilFilter[], int *jumlahFilter, char targetLayanan[]);
 void CetakHasilFilter(Transaksi data[], int jumlah);
+Rekap HitungRekapitulasi(Transaksi data[], int jumlah);
+void CetakRekapitulasi(Transaksi data[], int jumlah);
 
-
+void JedaLayar();
+void BersihkanLayar();
 
 // ==========================================
 // 1. FUNCTION CEK FILE
@@ -168,6 +173,35 @@ void SimpanFile(Transaksi data[], int jumlah)
 }
 
 // ==========================================
+// 11. FUNCTION MENGHITUNG REKAPITULASI DATA
+// Menghitung dan merekap total seluruh data transaksi
+// ==========================================
+
+Rekap HitungRekapitulasi(Transaksi data[], int jumlah)
+{
+    
+    // Deklarasi Variabel
+    int i;
+    Rekap dataRekap;
+
+    // inisialisasi dataRekap
+    dataRekap.jumlahTransaksi = jumlah;
+    dataRekap.totalBerat = 0;
+    dataRekap.totalPotonganDiskon = 0;
+    dataRekap.totalPendapatanBersih = 0;
+
+    for (i = 0; i < jumlah; i++)
+    {
+        dataRekap.totalBerat = dataRekap.totalBerat + data[i].berat;
+        //dataRekap.totalPotonganDiskon = dataRekap.totalPotonganDiskon + data[i].potonganDiskon;
+        dataRekap.totalPendapatanBersih = dataRekap.totalPendapatanBersih + data[i].totalBiaya;
+    }
+
+    return dataRekap;
+    
+}
+
+// ==========================================
 // 12. PROCEDURE MENU CETAK DATA LAUNDRY
 // Mengkoordinasikan pilihan pencetakan laporan data laundry.
 // ==========================================
@@ -181,6 +215,9 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
     // Menu Cetak Data Laundry
     do
     {
+        // Bersihkan layar diawal
+        BersihkanLayar();
+
         // Menampilkan menu cetak
         TampilkanMenuCetak();
 
@@ -191,13 +228,19 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
         switch (pilihan)
         {
         case 1:
+            BersihkanLayar();
             CetakSeluruhTransaksi(data,jumlah);
+            JedaLayar();
         break;
         case 2:
+            BersihkanLayar();
             CetakHasilFilter(data,jumlah);
+            JedaLayar();
         break;
         case 3:
-            //CetakRekapitulasi(data,jumlah);
+            BersihkanLayar();
+            CetakRekapitulasi(data,jumlah);
+            JedaLayar();
         break;
         case 4:
             printf("[INFO] Kembali Ke Menu Utama\n");
@@ -217,7 +260,7 @@ void TampilkanMenuCetak()
 {
     // Menu Cetak Data Laundry
     printf("================================================\n");
-    printf("           SUB-MENU CETAK DATA LAUNDRY          \n");
+    printf("           SUB-MENU CETAK DATA LAUNDRY\n");
     printf("================================================\n");
     printf("1. Cetak Seluruh Transaksi\n");
     printf("2. Filter Transaksi Berdasarkan Jenis Layanan\n");
@@ -237,7 +280,7 @@ int InputPilihanCetak()
 
     // Deklarasi Variabel
     int pilihan;
-    char karakter;
+    int karakter;
 
     // Validasi Input
     do
@@ -247,11 +290,8 @@ int InputPilihanCetak()
         {
             printf("[PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis laporan, atau 4 untuk kembali ke Menu Utama\n");
 
-            
-            while ((karakter = getchar()) != '\n' && karakter != EOF)
-            {
-                karakter = getchar();
-            }
+            // Membersihkan buffer
+            while ((karakter = getchar()) != '\n' && karakter != EOF);
             pilihan = 0;
         } else
         {
@@ -280,13 +320,13 @@ void CetakSeluruhTransaksi(Transaksi data[], int jumlah)
 
     // Header seluruh transaksi
     printf("---------------------------------------------------------------------------------------------------\n");
-    printf("                                      DAFTAR SELURUH TRANSAKSI                                     \n");
+    printf("                                      DAFTAR SELURUH TRANSAKSI\n");
     printf("---------------------------------------------------------------------------------------------------\n");
 
     // Jika jumlah data 0
     if (jumlah == 0)
     {
-        printf("                                  Belum ada data transaksi                                   \n");
+        printf("                                  Belum ada data transaksi\n");
     }
     // Menampilkan seluruh transaksi
     else
@@ -315,11 +355,11 @@ int InputJenisLayananFilter()
 
     // Deklarasi Variabel
     int pilihan;
-    char karakter;
+    int karakter;
 
     // Menampilkan Menu Pilih Jenis Layanan
     printf("===============================================\n");
-    printf("       FILTER BERDASARKAN JENIS LAYANAN        \n");
+    printf("       FILTER BERDASARKAN JENIS LAYANAN\n");
     printf("===============================================\n");
     printf("1. Cuci Kering\n");
     printf("2. Cuci Setrika\n");
@@ -334,11 +374,8 @@ int InputJenisLayananFilter()
         {
             printf("[PERINGATAN] Input tidak valid! Masukkan 1-3 untuk memilih jenis layanan filter\n");
 
-            
-            while ((karakter = getchar()) != '\n' && karakter != EOF)
-            {
-                karakter = getchar();
-            }
+            // Membersihkan buffer
+            while ((karakter = getchar()) != '\n' && karakter != EOF);
             pilihan = 0;
         } else
         {
@@ -366,6 +403,7 @@ void FilterTransaksi(Transaksi data[], int jumlah, int pilihan, Transaksi hasilF
     // Deklarasi Variabel
     int i;
 
+    // Mengubah pilihan menjadi string ke dalam targetLayanan
     switch (pilihan)
     {
     case 1:
@@ -381,6 +419,7 @@ void FilterTransaksi(Transaksi data[], int jumlah, int pilihan, Transaksi hasilF
 
     *jumlahFilter = 0;
     
+    // Proses seleksi data yang sesuai dengan targetLayanan
     for (i = 0; i < jumlah; i++)
     {
         if (strcmp(data[i].layanan, targetLayanan) == 0)
@@ -406,36 +445,38 @@ void CetakHasilFilter(Transaksi data[], int jumlah)
     int jumlahFilter;
     Transaksi hasilFilter[MAX_TRANSAKSI];
     char targetLayanan[30];
-
+    
+    
     // Jika data tidak ada
     if (jumlah == 0)
     { 
-        printf("---------------------------------------------------------------------------------------------------\n");
-        printf("                                        Belum ada transaksi                                        \n");
-        printf("---------------------------------------------------------------------------------------------------\n");
+        printf("----------------------------------------------------------------------------------\n");
+        printf("                                Belum ada transaksi\n");
+        printf("----------------------------------------------------------------------------------\n");
     }
     else
     {
         pilihan = InputJenisLayananFilter();
+
         FilterTransaksi(data, jumlah, pilihan, hasilFilter, &jumlahFilter, targetLayanan);
         printf("===DATA TRANSAKSI LAYANAN: %s ===\n", targetLayanan);
-        printf("---------------------------------------------------------------------------------------------------\n");
-
+        printf("----------------------------------------------------------------------------------\n");
+        
         if (jumlahFilter == 0)
         {
-            printf("                                        Data tidak ditemukan                                        \n");
+            printf("                               Data tidak ditemukan\n");
         }
         else
         {
             printf("| %-5s | %-20s | %-15s | %11s | %14s |\n", "ID", "Nama", "Nomor Telepon", "Berat", "Total Biaya");
-            printf("---------------------------------------------------------------------------------------------------\n");
+        printf("----------------------------------------------------------------------------------\n");
     
             for (i = 0; i < jumlahFilter; i++)
             {
                 printf("| %-5s | %-20.20s | %-15.15s | %8.2f kg | Rp. %10ld |\n", hasilFilter[i].id, hasilFilter[i].nama,
                     hasilFilter[i].telepon, hasilFilter[i].berat, hasilFilter[i].totalBiaya);
             }
-            printf("---------------------------------------------------------------------------------------------------\n");
+            printf("----------------------------------------------------------------------------------\n");
             printf("Jumlah Transaksi ditemukan : %d transaksi\n", jumlahFilter);
         }
         
@@ -444,9 +485,39 @@ void CetakHasilFilter(Transaksi data[], int jumlah)
 }
 
 // ==========================================
-// 19. PROCEDURE Cetak Hasil Filter
-// Menampilkan hasil filter ke layar
+// 19. PROCEDURE Cetak Hasil Rekapitulasi
+// Menampilkan hasil HitungRekapitulasi di layar
 // ==========================================
+
+void CetakRekapitulasi(Transaksi data[], int jumlah)
+{
+    
+    // Deklarasi Variabel
+    Rekap hasilRekap;
+
+    // pengisian array hasilRekap oleh fungsi HitungRekapitulasi
+    hasilRekap = HitungRekapitulasi(data, jumlah);
+    
+    // Header Rekapitulasi
+    printf("==========================================================================\n");
+    printf("                      REKAPITULASI TRANSAKSI LAUNDRY\n");
+    printf("==========================================================================\n");
+    // Jika belum ada transaksi
+    if (jumlah == 0)
+    {
+        printf("                                        Belum ada transaksi\n");
+    }
+    // tampilkan data hasil rekapitulasi
+    else
+    {
+        printf("%-25s : %d Transaksi\n", "Jumlah Total Transaksi", hasilRekap.jumlahTransaksi);
+        printf("%-25s : %.2f kg\n", "Total Berat Cucian", hasilRekap.totalBerat);
+        //printf("%-25s : Rp. %ld\n", "Total Potongan Diskon", hasilRekap.totalPotonganDiskon);
+        printf("%-25s : Rp. %ld\n", "Total Pendapatan Bersih", hasilRekap.totalPendapatanBersih);
+    }
+    printf("==========================================================================\n");
+
+}    
 
 
 // ==========================================
@@ -472,6 +543,7 @@ int main()
     BacaFile(data, &jumlah);
 
     // Menu Utama
+    BersihkanLayar();
     do
     {
         printf("\n");
@@ -508,6 +580,7 @@ int main()
 
         case 2:
             CetakDataLaundry(data, jumlah);
+            BersihkanLayar();
             break;
 
         case 3:
@@ -522,3 +595,32 @@ int main()
 
     return 0;
 }
+
+// ==========================================
+// PROCEDURE UTILITAS MEMBERSIHKAN LAYAR
+// membersihkan terminal dari command sebelumnya
+// ==========================================
+
+void BersihkanLayar()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+// ==========================================
+// PROCEDURE UTILITAS PAUSE LAYAR
+// Pause layar agar saat menampilkan data tidak langsung kembali ke menu.
+// ==========================================
+
+void JedaLayar()
+{
+    int karakter;
+    while ((karakter = getchar()) != '\n' && karakter != EOF);
+    
+    printf("\nTekan [Enter] untuk melanjutkan...");
+    getchar();
+}
+
