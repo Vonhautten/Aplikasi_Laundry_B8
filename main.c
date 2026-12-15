@@ -103,6 +103,7 @@ void BuatFile()
 
     if (file != NULL)
     {
+        fprintf(file, "ID|Nama|NomorTelepon|JenisLayanan|Berat|TotalBiaya\n");
         printf("File laundry berhasil dibuat.\n");
         fclose(file);
     }
@@ -131,6 +132,15 @@ void BacaFile(Transaksi data[], int *jumlah)
     {
         printf("File tidak dapat dibuka.\n");
         return;
+    }
+
+    if (fgets(baris, sizeof(baris), file) != NULL)
+    {
+        // Jika baris pertama BUKAN header (misal file lama tanpa header), kembalikan pointer ke awal file
+        if (strncmp(baris, "ID|", 3) != 0)
+        {
+            rewind(file);
+        }
     }
 
     while (fgets(baris, sizeof(baris), file) != NULL)
@@ -193,6 +203,7 @@ void SimpanFile(Transaksi data[], int jumlah)
         return;
     }
 
+    fprintf(file, "ID|Nama|NomorTelepon|JenisLayanan|Berat|TotalBiaya\n");
     for (i = 0; i < jumlah; i++)
     {
         fprintf(file, "%s|%s|%s|%s|%.2f|%ld\n",
