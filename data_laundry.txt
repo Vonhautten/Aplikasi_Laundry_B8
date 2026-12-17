@@ -1,3 +1,4 @@
+ID|Nama|NomorTelepon|JenisLayanan|Berat|TotalBiaya
 L001|Andi Septiawan|081321558777|Cuci Kering|3.00|15000
 L002|Budi Rahmawan|081234567890|Cuci Setrika|4.00|28000
 L003|Citra Lestari|085257668123|Express|2.00|20000
