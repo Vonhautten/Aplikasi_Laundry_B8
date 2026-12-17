@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 // ==========================================
 // DEKLARASI STRUKTUR DATA
@@ -36,7 +37,7 @@ typedef struct
 // ==========================================
 // DEKLARASI KONSTANTA GLOBAL
 // ==========================================
-#define MAX_TRANSAKSI 300
+const int MAX_TRANSAKSI = 300;
 const char NAMA_FILE[] = "data_laundry.txt";
 
 // ==========================================
@@ -48,19 +49,19 @@ void BacaFile(Transaksi data[], int *jumlah);
 void SimpanFile(Transaksi data[], int jumlah);
 
 void TampilkanMenuUtama();
-int InputPilihanUtama();
 
 void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan);
 char *GenerateID(int jumlahData, char id[]);
-long HitungBiaya(int kodeLayanan, float berat, long *potonganDiskon);
+long HitungBiaya(int kodeLayanan, float berat, int kodeGacha, long *potonganDiskon);
+int UndiAngkaGacha();
+int ProsesGachaDiskon();
 void TambahTransaksi(Transaksi data[], int *jumlah);
 
 Rekap HitungRekapitulasi(Transaksi data[], int jumlah);
 void CetakDataLaundry(Transaksi data[], int jumlah);
 void TampilkanMenuCetak();
-int InputPilihanCetak();
 void CetakSeluruhTransaksi(Transaksi data[], int jumlah);
-int InputJenisLayananFilter();
+void TampilkanMenuJenisLayananFilter();
 void FilterTransaksi(Transaksi data[], int jumlah, int pilihan, Transaksi hasilFilter[], int *jumlahFilter, char targetLayanan[]);
 void CetakHasilFilter(Transaksi data[], int jumlah);
 void CetakRekapitulasi(Transaksi data[], int jumlah);
@@ -68,9 +69,10 @@ void CetakRekapitulasi(Transaksi data[], int jumlah);
 void TampilkanLeaderboard(Transaksi data[], int jumlah);
 void HitungRankingPelanggan(Transaksi data[], int jumlah, PelangganRank rankList[], int *jmlPelanggan);
 
+int ValidasiInput(int batasBawah, int batasAtas, char messageInput[]);
 void BersihkanBuffer();
-void JedaLayar();
 void BersihkanLayar();
+void JedaLayar();
 
 // ==========================================
 // 1. FUNCTION CEK FILE
@@ -103,6 +105,7 @@ void BuatFile()
 
     if (file != NULL)
     {
+        fprintf(file, "ID|Nama|NomorTelepon|JenisLayanan|Berat|TotalBiaya\n");
         printf("File laundry berhasil dibuat.\n");
         fclose(file);
     }
@@ -131,6 +134,15 @@ void BacaFile(Transaksi data[], int *jumlah)
     {
         printf("File tidak dapat dibuka.\n");
         return;
+    }
+
+    if (fgets(baris, sizeof(baris), file) != NULL)
+    {
+        // Jika baris pertama BUKAN header (misal file lama tanpa header), kembalikan pointer ke awal file
+        if (strncmp(baris, "ID|", 3) != 0)
+        {
+            rewind(file);
+        }
     }
 
     while (fgets(baris, sizeof(baris), file) != NULL)
@@ -193,6 +205,7 @@ void SimpanFile(Transaksi data[], int jumlah)
         return;
     }
 
+    fprintf(file, "ID|Nama|NomorTelepon|JenisLayanan|Berat|TotalBiaya\n");
     for (i = 0; i < jumlah; i++)
     {
         fprintf(file, "%s|%s|%s|%s|%.2f|%ld\n",
@@ -227,37 +240,7 @@ void TampilkanMenuUtama()
 }
 
 // ==========================================
-// 6. FUNCTION INPUT PILIHAN UTAMA
-// Menerima dan memvalidasi input pilihan menu utama (1-4)
-// ==========================================
-int InputPilihanUtama()
-{
-    int pilihan;
-
-    do
-    {
-        printf("Masukkan pilihan menu (1-4) : ");
-        if (scanf("%d", &pilihan) != 1)
-        {
-            printf("[PERINGATAN] Input tidak valid! Silakan masukkan angka 1 sampai 4.\n\n");
-            BersihkanBuffer();
-            pilihan = 0;
-        }
-        else
-        {
-            BersihkanBuffer();
-            if (pilihan < 1 || pilihan > 4)
-            {
-                printf("[PERINGATAN] Pilihan tidak valid! Silakan masukkan angka 1 sampai 4.\n\n");
-            }
-        }
-    } while (pilihan < 1 || pilihan > 4);
-
-    return pilihan;
-}
-
-// ==========================================
-// 7. PROCEDURE INPUT TRANSAKSI
+// 6. PROCEDURE INPUT TRANSAKSI
 // Meminta dan memvalidasi masukan data transaksi (nama, telepon, jenis layanan, berat)
 // ==========================================
 void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan)
@@ -350,7 +333,7 @@ void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan)
 }
 
 // ==========================================
-// 8. FUNCTION GENERATE ID
+// 7. FUNCTION GENERATE ID
 // Menghasilkan ID transaksi otomatis (L001, L002, dst.) berdasarkan jumlah transaksi
 // ==========================================
 char *GenerateID(int jumlahData, char id[])
@@ -376,14 +359,16 @@ char *GenerateID(int jumlahData, char id[])
 }
 
 // ==========================================
-// 9. FUNCTION HITUNG BIAYA
-// Menghitung biaya laundry berdasarkan jenis layanan dan menerapkan diskon 10% jika berat > 5 kg
+// 8. FUNCTION HITUNG BIAYA
+// Menghitung biaya laundry, diskon berat > 5 kg, serta diskon tambahan dari hasil gacha
 // ==========================================
-long HitungBiaya(int kodeLayanan, float berat, long *potonganDiskon)
+long HitungBiaya(int kodeLayanan, float berat, int kodeGacha, long *potonganDiskon)
 {
     long tarifPerKg = 0;
     long biayaAwal;
     long totalBayar;
+    long diskonGacha;
+    int persenGacha = 0;
 
     switch (kodeLayanan)
     {
@@ -414,17 +399,118 @@ long HitungBiaya(int kodeLayanan, float berat, long *potonganDiskon)
         totalBayar = biayaAwal;
     }
 
+    switch (kodeGacha)
+    {
+    case 1:
+        persenGacha = 5;
+        break;
+    case 2:
+        persenGacha = 10;
+        break;
+    case 3:
+        persenGacha = 15;
+        break;
+    default:
+        persenGacha = 0;
+        break;
+    }
+
+    diskonGacha = (long)(totalBayar * (persenGacha / 100.0f) + 0.5f);
+    *potonganDiskon += diskonGacha;
+    totalBayar -= diskonGacha;
+
+    if (totalBayar < 0)
+    {
+        totalBayar = 0;
+    }
+
     return totalBayar;
 }
 
 // ==========================================
-// 10. PROCEDURE TAMBAH TRANSAKSI
-// Mengkoordinasikan penambahan transaksi baru ke dalam array data dan memperbarui jumlah
+// 9. FUNCTION UNDI ANGKA GACHA
+// Mengacak angka hasil gacha (0 = Zonk, 1 = 5%, 2 = 10%, 3 = 15%) sesuai bobot peluang
+// ==========================================
+int UndiAngkaGacha()
+{
+    const int BOBOT_ZONK = 50;
+    const int BOBOT_1 = 25;
+    const int BOBOT_2 = 15;
+    const int BOBOT_3 = 10;
+
+    int totalBobot = BOBOT_ZONK + BOBOT_1 + BOBOT_2 + BOBOT_3;
+    int roll = rand() % totalBobot;
+
+    if (roll < BOBOT_ZONK)
+    {
+        return 0;
+    }
+    else if (roll < BOBOT_ZONK + BOBOT_1)
+    {
+        return 1;
+    }
+    else if (roll < BOBOT_ZONK + BOBOT_1 + BOBOT_2)
+    {
+        return 2;
+    }
+    else
+    {
+        return 3;
+    }
+}
+
+// ==========================================
+// 10. FUNCTION PROSES GACHA DISKON
+// Menangani interaksi tekan Enter untuk mengundi dan menampilkan hasil gacha diskon tambahan
+// ==========================================
+int ProsesGachaDiskon()
+{
+    int hasil;
+
+    printf("===================================================\n");
+    printf("                  GACHA DISKON TAMBAHAN            \n");
+    printf("===================================================\n");
+    printf("Hadiah Undian :\n");
+    printf("  0 -> Zonk (0%%)\n");
+    printf("  1 -> Diskon tambahan 5%%\n");
+    printf("  2 -> Diskon tambahan 10%%\n");
+    printf("  3 -> Diskon tambahan 15%%\n");
+    printf("---------------------------------------------------\n");
+
+    printf("Tekan [Enter] untuk melakukan gacha...");
+    getchar();
+
+    hasil = UndiAngkaGacha();
+
+    printf("Angka undian keluar : %d\n", hasil);
+    switch (hasil)
+    {
+    case 1:
+        printf("[GACHA] Selamat! Kamu dapat diskon tambahan 5%%!\n");
+        break;
+    case 2:
+        printf("[GACHA] Mantap! Kamu dapat diskon tambahan 10%%!\n");
+        break;
+    case 3:
+        printf("[GACHA] Jackpot! Kamu dapat diskon tambahan 15%%!\n");
+        break;
+    default:
+        printf("[GACHA] Zonk! Belum dapat diskon tambahan kali ini.\n");
+        break;
+    }
+
+    return hasil;
+}
+
+// ==========================================
+// 11. PROCEDURE TAMBAH TRANSAKSI
+// Mengkoordinasikan input transaksi, gacha diskon, perhitungan biaya, dan penyimpanan data baru
 // ==========================================
 void TambahTransaksi(Transaksi data[], int *jumlah)
 {
     Transaksi trxBaru;
     int kodeLayanan;
+    int kodeGacha;
 
     printf("===================================================\n");
     printf("               INPUT TRANSAKSI BARU                \n");
@@ -440,10 +526,18 @@ void TambahTransaksi(Transaksi data[], int *jumlah)
     printf("ID Transaksi Otomatis        : %s\n", trxBaru.id);
 
     InputTransaksi(&trxBaru, &kodeLayanan);
-    trxBaru.totalBiaya = HitungBiaya(kodeLayanan, trxBaru.berat, &trxBaru.potonganDiskon);
+
+    BersihkanLayar();
+
+    kodeGacha = ProsesGachaDiskon();
+    JedaLayar();
+
+    trxBaru.totalBiaya = HitungBiaya(kodeLayanan, trxBaru.berat, kodeGacha, &trxBaru.potonganDiskon);
 
     data[*jumlah] = trxBaru;
     (*jumlah)++;
+
+    BersihkanLayar();
 
     printf("\n---------------------------------------------------\n");
     printf("RINCIAN TRANSAKSI:\n");
@@ -452,15 +546,15 @@ void TambahTransaksi(Transaksi data[], int *jumlah)
     printf("Nomor Telepon : %s\n", trxBaru.telepon);
     printf("Jenis Layanan : %s\n", trxBaru.layanan);
     printf("Berat Cucian  : %.2f kg\n", trxBaru.berat);
-    printf("Diskon (10%%)  : Rp. %ld\n", trxBaru.potonganDiskon);
+    printf("Diskon        : Rp. %ld\n", trxBaru.potonganDiskon);
     printf("Total Biaya   : Rp. %ld\n", trxBaru.totalBiaya);
     printf("---------------------------------------------------\n");
     printf("[SUKSES] Data transaksi berhasil ditambahkan!\n");
 }
 
 // ==========================================
-// 11. FUNCTION HITUNG REKAPITULASI
-// Menghitung jumlah transaksi, total berat, jumlah diskon, dan pendapatan
+// 12. FUNCTION HITUNG REKAPITULASI
+// Menghitung jumlah transaksi, total berat, jumlah diskon, dan pendapatan bersih
 // ==========================================
 Rekap HitungRekapitulasi(Transaksi data[], int jumlah)
 {
@@ -475,7 +569,7 @@ Rekap HitungRekapitulasi(Transaksi data[], int jumlah)
     for (i = 0; i < jumlah; i++)
     {
         dataRekap.totalBerat = dataRekap.totalBerat + data[i].berat;
-        if (data[i].potonganDiskon != 0)
+        if (data[i].potonganDiskon > 0)
         {
             dataRekap.jumlahDiskon = dataRekap.jumlahDiskon + 1;
         }
@@ -486,7 +580,7 @@ Rekap HitungRekapitulasi(Transaksi data[], int jumlah)
 }
 
 // ==========================================
-// 12. PROCEDURE CETAK DATA LAUNDRY
+// 13. PROCEDURE CETAK DATA LAUNDRY
 // Mengkoordinasikan pilihan pencetakan laporan data laundry
 // ==========================================
 void CetakDataLaundry(Transaksi data[], int jumlah)
@@ -497,7 +591,7 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
     {
         BersihkanLayar();
         TampilkanMenuCetak();
-        pilihan = InputPilihanCetak();
+        pilihan = ValidasiInput(1, 4, "Pilih jenis laporan (1-4) : ");
 
         switch (pilihan)
         {
@@ -525,8 +619,8 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
 }
 
 // ==========================================
-// 13. PROCEDURE TAMPILKAN MENU CETAK
-// Menampilkan pilihan cetak data laundry
+// 14. PROCEDURE TAMPILKAN MENU CETAK
+// Menampilkan pilihan sub-menu cetak data laundry
 // ==========================================
 void TampilkanMenuCetak()
 {
@@ -538,36 +632,6 @@ void TampilkanMenuCetak()
     printf("3. Cetak Rekapitulasi Transaksi\n");
     printf("4. Kembali ke Menu Utama\n");
     printf("---------------------------------------------------\n");
-}
-
-// ==========================================
-// 14. FUNCTION INPUT PILIHAN CETAK
-// Menerima input pilihan cetak data dan melakukan validasi input
-// ==========================================
-int InputPilihanCetak()
-{
-    int pilihan;
-
-    do
-    {
-        printf("Pilih jenis laporan (1-4) : ");
-        if (scanf("%d", &pilihan) != 1)
-        {
-            printf("[PERINGATAN] Pilihan laporan tidak valid! Silakan pilih 1 sampai 4.\n\n");
-            BersihkanBuffer();
-            pilihan = 0;
-        }
-        else
-        {
-            BersihkanBuffer();
-            if (pilihan < 1 || pilihan > 4)
-            {
-                printf("[PERINGATAN] Pilihan laporan tidak valid! Silakan pilih 1 sampai 4.\n\n");
-            }
-        }
-    } while (pilihan < 1 || pilihan > 4);
-
-    return pilihan;
 }
 
 // ==========================================
@@ -602,13 +666,11 @@ void CetakSeluruhTransaksi(Transaksi data[], int jumlah)
 }
 
 // ==========================================
-// 16. FUNCTION INPUT JENIS LAYANAN FILTER
-// Menampilkan menu pilihan jenis layanan filter dan memvalidasi input
+// 16. PROCEDURE TAMPILKAN MENU JENIS LAYANAN FILTER
+// Menampilkan menu pilihan jenis layanan untuk penyaringan transaksi
 // ==========================================
-int InputJenisLayananFilter()
+void TampilkanMenuJenisLayananFilter()
 {
-    int pilihan;
-
     printf("===================================================\n");
     printf("         FILTER TRANSAKSI BERDASARKAN LAYANAN      \n");
     printf("===================================================\n");
@@ -617,27 +679,6 @@ int InputJenisLayananFilter()
     printf("  2. Cuci Setrika\n");
     printf("  3. Express\n");
     printf("---------------------------------------------------\n");
-
-    do
-    {
-        printf("Pilihan Layanan (1-3) : ");
-        if (scanf("%d", &pilihan) != 1)
-        {
-            printf("[PERINGATAN] Input tidak valid! Masukkan angka 1 sampai 3.\n\n");
-            BersihkanBuffer();
-            pilihan = 0;
-        }
-        else
-        {
-            BersihkanBuffer();
-            if (pilihan < 1 || pilihan > 3)
-            {
-                printf("[PERINGATAN] Input tidak valid! Masukkan angka 1 sampai 3.\n\n");
-            }
-        }
-    } while (pilihan < 1 || pilihan > 3);
-
-    return pilihan;
 }
 
 // ==========================================
@@ -693,9 +734,11 @@ void CetakHasilFilter(Transaksi data[], int jumlah)
     }
     else
     {
-        pilihan = InputJenisLayananFilter();
+        TampilkanMenuJenisLayananFilter();
+        pilihan = ValidasiInput(1, 3, "Pilihan Layanan (1-3) : ");
 
         FilterTransaksi(data, jumlah, pilihan, hasilFilter, &jumlahFilter, targetLayanan);
+        BersihkanLayar();
         printf("\n=== DATA TRANSAKSI LAYANAN: %s ===\n", targetLayanan);
         printf("----------------------------------------------------------------------------------\n");
 
@@ -869,6 +912,8 @@ int main()
     int jumlah = 0;
     int pilihan;
 
+    srand((unsigned int)time(NULL));
+
     if (CekFile() == 0)
     {
         BuatFile();
@@ -880,7 +925,7 @@ int main()
     do
     {
         TampilkanMenuUtama();
-        pilihan = InputPilihanUtama();
+        pilihan = ValidasiInput(1, 4, "Masukkan pilihan menu (1-4) : ");
 
         switch (pilihan)
         {
@@ -906,8 +951,6 @@ int main()
             break;
 
         case 4:
-            printf("\nMenyimpan seluruh data transaksi ke file '%s'...\n", NAMA_FILE);
-            SimpanFile(data, jumlah);
             printf("Terima kasih telah menggunakan Crazy Killer Laundry!\n");
             break;
         }
@@ -915,6 +958,36 @@ int main()
     } while (pilihan != 4);
 
     return 0;
+}
+
+// ==========================================
+// FUNCTION UTILITAS VALIDASI INPUT
+// Menerima input bilangan bulat dalam rentang tertentu dan memvalidasinya
+// ==========================================
+int ValidasiInput(int batasBawah, int batasAtas, char messageInput[])
+{
+    int pilihan;
+    do
+    {
+        printf("%s", messageInput);
+        if (scanf("%d", &pilihan) != 1)
+        {
+            printf("[PERINGATAN] Input tidak valid! Masukkan angka %d sampai %d.\n\n", batasBawah, batasAtas);
+            BersihkanBuffer();
+            pilihan = batasBawah - 1;
+        }
+        else
+        {
+            BersihkanBuffer();
+            if (pilihan < batasBawah || pilihan > batasAtas)
+            {
+                printf("[PERINGATAN] Pilihan tidak tersedia! Masukkan angka %d sampai %d.\n\n", batasBawah, batasAtas);
+            }
+        }
+
+    } while (pilihan < batasBawah || pilihan > batasAtas);
+
+    return pilihan;
 }
 
 // ==========================================
