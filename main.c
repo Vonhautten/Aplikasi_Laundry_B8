@@ -612,6 +612,8 @@ void CetakDataLaundry(Transaksi data[], int jumlah)
             break;
         case 4:
             printf("[INFO] Kembali ke Menu Utama...\n");
+            JedaLayar();
+            BersihkanLayar();
             break;
         }
 
@@ -648,7 +650,7 @@ void CetakSeluruhTransaksi(Transaksi data[], int jumlah)
 
     if (jumlah == 0)
     {
-        printf("                                  Belum ada data transaksi\n");
+        printf("                                      Belum ada data transaksi\n");
     }
     else
     {
@@ -778,7 +780,7 @@ void CetakRekapitulasi(Transaksi data[], int jumlah)
 
     if (jumlah == 0)
     {
-        printf("                                        Belum ada transaksi\n");
+        printf("                            Belum ada transaksi\n");
     }
     else
     {
