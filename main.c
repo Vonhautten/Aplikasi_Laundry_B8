@@ -246,6 +246,7 @@ void TampilkanMenuUtama()
 void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan)
 {
     int valid;
+    int adaAngka;
 
     do
     {
@@ -289,11 +290,33 @@ void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan)
         }
         BersihkanBuffer();
 
+        adaAngka = 0;
+        for (int i = 0; trxBaru->nama[i] != '\0'; i++)
+        {
+            if (trxBaru->nama[i] >= '0' && trxBaru->nama[i] <= '9')
+            {
+                adaAngka = 1;
+            }
+        }
+
         if (strlen(trxBaru->nama) == 0)
         {
             printf("[PERINGATAN] Nama pelanggan tidak boleh kosong!\n");
             valid = 0;
         }
+
+        if (adaAngka)
+        {
+            printf("[PERINGATAN] Nama pelanggan tidak boleh mengandung angka!\n");
+            valid = 0;
+        }
+
+        if (strlen(trxBaru->telepon) == 0)
+        {
+            printf("[PERINGATAN] Nomor telepon tidak boleh kosong!\n");
+            valid = 0;
+        }
+
         if (strchr(trxBaru->nama, '|') != NULL || strchr(trxBaru->telepon, '|') != NULL)
         {
             printf("[PERINGATAN] Nama dan nomor telepon tidak boleh mengandung karakter '|'!\n");
