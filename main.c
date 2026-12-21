@@ -150,7 +150,6 @@ void BacaFile(Transaksi data[], int *jumlah)
         if (*jumlah >= MAX_TRANSAKSI)
         {
             printf("Kapasitas transaksi penuh.\n");
-            break;
         }
 
         hasil = sscanf(baris,
