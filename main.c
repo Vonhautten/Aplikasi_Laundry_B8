@@ -246,6 +246,7 @@ void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan)
 {
     int valid;
     int adaAngka;
+    int adaHuruf;
 
     do
     {
@@ -298,6 +299,16 @@ void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan)
             }
         }
 
+        adaHuruf = 0;
+        for (int i = 0; trxBaru->telepon[i] != '\0'; i++)
+        {
+            if ((trxBaru->telepon[i] >= 'a' && trxBaru->telepon[i] <= 'z') ||
+                (trxBaru->telepon[i] >= 'A' && trxBaru->telepon[i] <= 'Z'))
+            {
+                adaHuruf = 1;
+            }
+        }
+
         if (strlen(trxBaru->nama) == 0)
         {
             printf("[PERINGATAN] Nama pelanggan tidak boleh kosong!\n");
@@ -307,6 +318,12 @@ void InputTransaksi(Transaksi *trxBaru, int *kodeLayanan)
         if (adaAngka)
         {
             printf("[PERINGATAN] Nama pelanggan tidak boleh mengandung angka!\n");
+            valid = 0;
+        }
+
+        if (adaHuruf)
+        {
+            printf("[PERINGATAN] Nomor telepon tidak boleh mengandung huruf!\n");
             valid = 0;
         }
 
