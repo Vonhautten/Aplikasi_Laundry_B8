@@ -900,7 +900,7 @@ void HitungRankingPelanggan(Transaksi data[], int jumlah, PelangganRank rankList
 
     *jmlPelanggan = 0;
 
-    // Tahap 1: Agregasi data per pelanggan (berdasarkan nama dan nomor telepon)
+    // Tahap 1: Agregasi
     for (i = 0; i < jumlah; i++)
     {
         ditemukan = 0;
@@ -931,7 +931,7 @@ void HitungRankingPelanggan(Transaksi data[], int jumlah, PelangganRank rankList
         }
     }
 
-    // Tahap 2: Bubble Sort Descending berdasarkan totalBelanja
+    // Tahap 2: Bubble Sort Descending
     for (i = 0; i < *jmlPelanggan - 1; i++)
     {
         for (j = 0; j < *jmlPelanggan - i - 1; j++)
