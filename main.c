@@ -124,6 +124,7 @@ void BacaFile(Transaksi data[], int *jumlah)
     FILE *file;
     char baris[256];
     int hasil;
+    int penuh = 0;
     long tarifPerKg, biayaAwal;
 
     *jumlah = 0;
@@ -138,47 +139,50 @@ void BacaFile(Transaksi data[], int *jumlah)
 
     if (fgets(baris, sizeof(baris), file) != NULL)
     {
-        // Jika baris pertama BUKAN header (misal file lama tanpa header), kembalikan pointer ke awal file
+        // Jika baris pertama BUKAN header (tanpa header), kembalikan pointer ke awal file
         if (strncmp(baris, "ID|", 3) != 0)
         {
             rewind(file);
         }
     }
 
-    while (fgets(baris, sizeof(baris), file) != NULL)
+    while (fgets(baris, sizeof(baris), file) != NULL && !penuh)
     {
         if (*jumlah >= MAX_TRANSAKSI)
         {
             printf("Kapasitas transaksi penuh.\n");
+            penuh = 1;
         }
-
-        hasil = sscanf(baris,
-                       "%9[^|]|%49[^|]|%19[^|]|%29[^|]|%f|%ld",
-                       data[*jumlah].id,
-                       data[*jumlah].nama,
-                       data[*jumlah].telepon,
-                       data[*jumlah].layanan,
-                       &data[*jumlah].berat,
-                       &data[*jumlah].totalBiaya);
-
-        if (hasil == 6)
+        else
         {
-            // Hitung ulang potongan diskon berdasarkan layanan dan berat agar akurat saat direkap
-            if (strcmp(data[*jumlah].layanan, "Cuci Kering") == 0)
-                tarifPerKg = 5000;
-            else if (strcmp(data[*jumlah].layanan, "Cuci Setrika") == 0)
-                tarifPerKg = 7000;
-            else
-                tarifPerKg = 10000;
+            hasil = sscanf(baris,
+                           "%9[^|]|%49[^|]|%19[^|]|%29[^|]|%f|%ld",
+                           data[*jumlah].id,
+                           data[*jumlah].nama,
+                           data[*jumlah].telepon,
+                           data[*jumlah].layanan,
+                           &data[*jumlah].berat,
+                           &data[*jumlah].totalBiaya);
 
-            biayaAwal = (long)(data[*jumlah].berat * tarifPerKg + 0.5f);
-            data[*jumlah].potonganDiskon = biayaAwal - data[*jumlah].totalBiaya;
-            if (data[*jumlah].potonganDiskon < 0)
+            if (hasil == 6)
             {
-                data[*jumlah].potonganDiskon = 0;
-            }
+                // Hitung ulang potongan diskon berdasarkan layanan dan berat agar akurat saat direkap
+                if (strcmp(data[*jumlah].layanan, "Cuci Kering") == 0)
+                    tarifPerKg = 5000;
+                else if (strcmp(data[*jumlah].layanan, "Cuci Setrika") == 0)
+                    tarifPerKg = 7000;
+                else
+                    tarifPerKg = 10000;
 
-            (*jumlah)++;
+                biayaAwal = (long)(data[*jumlah].berat * tarifPerKg + 0.5f);
+                data[*jumlah].potonganDiskon = biayaAwal - data[*jumlah].totalBiaya;
+                if (data[*jumlah].potonganDiskon < 0)
+                {
+                    data[*jumlah].potonganDiskon = 0;
+                }
+
+                (*jumlah)++;
+            }
         }
     }
 
@@ -900,14 +904,13 @@ void HitungRankingPelanggan(Transaksi data[], int jumlah, PelangganRank rankList
     for (i = 0; i < jumlah; i++)
     {
         ditemukan = 0;
-        for (j = 0; j < *jmlPelanggan; j++)
+        for (j = 0; j < *jmlPelanggan && !ditemukan; j++)
         {
             if (strcmp(rankList[j].nama, data[i].nama) == 0 &&
                 strcmp(rankList[j].telepon, data[i].telepon) == 0)
             {
                 ditemukan = 1;
                 idx = j;
-                break;
             }
         }
 
